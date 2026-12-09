@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vehicle Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link" data-i18n="dash_bookings">Bookings</a>
+        <a href="users.html" class="sidebar__link" data-i18n="dash_users">Users</a>
+        <a href="vehicles.html" class="sidebar__link active" data-i18n="dash_vehicles">Vehicles</a>
+        <a href="destinations.html" class="sidebar__link">Destinations</a>
+        <a href="gallery.html" class="sidebar__link">Gallery</a>
+        <a href="payments.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="website-content.html" class="sidebar__link" data-i18n="dash_web_content">Website Content</a>
+        <a href="website-settings.html" class="sidebar__link" data-i18n="dash_web_settings">Website Settings</a>
+        <a href="../index.html" class="sidebar__link" data-i18n="dash_view_site">View Public Site</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Rental & Vehicle Management</h1>
+        <button type="button" id="import-vehicles-btn" class="btn btn--outline btn--sm">Impor Data Awal</button>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="margin-bottom: 2rem;">
+          <h2 class="card__title" id="form-title">Add New Vehicle</h2>
+          <form id="vehicle-form" class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="v-id">
+            <input type="text" id="v-name" class="form-control" placeholder="Vehicle Name (e.g. Toyota Avanza)" required>
+            <select id="v-category" class="form-control" required>
+              <option value="car">Car</option>
+              <option value="motorcycle">Motorcycle</option>
+            </select>
+            <input type="number" id="v-seats" class="form-control" placeholder="Seats" min="1" required>
+            <input type="number" id="v-price" class="form-control" placeholder="Price Per Day (IDR)" min="0" required>
+            <input type="url" id="v-image" class="form-control" placeholder="Image URL (https://...)">
+            <select id="v-status" class="form-control" required>
+              <option value="available">Available</option>
+              <option value="unavailable">Unavailable</option>
+            </select>
+            <div style="grid-column: 1 / -1; display: flex; gap: 0.75rem;">
+              <button type="submit" id="v-submit-btn" class="btn btn--primary">Add Vehicle</button>
+              <button type="button" id="v-cancel-btn" class="btn btn--outline" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Seats</th>
+                <th>Price / Day</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="vehicles-body">
+              <tr><td colspan="6">Loading vehicles...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, createDocument, updateDocument, removeDocument, formatRupiah } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("vehicles");
+    requireAuth(["admin"], "../");
+
+    let vehiclesList = [];
+    const form = document.getElementById("vehicle-form");
+    const formTitle = document.getElementById("form-title");
+    const submitBtn = document.getElementById("v-submit-btn");
+    const cancelBtn = document.getElementById("v-cancel-btn");
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("v-id").value = "";
+      formTitle.textContent = "Add New Vehicle";
+      submitBtn.textContent = "Add Vehicle";
+      cancelBtn.style.display = "none";
+    }
+
+    cancelBtn.addEventListener("click", resetForm);
+
+    async function loadVehicles() {
+      vehiclesList = await getCollection("vehicles");
+      const tbody = document.getElementById("vehicles-body");
+      if (!vehiclesList.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No vehicles added yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = vehiclesList.map((v) => `
+        <tr>
+          <td>${v.name}</td>
+          <td>${v.category}</td>
+          <td>${v.seats}</td>
+          <td>${formatRupiah(v.pricePerDay)}</td>
+          <td><span class="badge badge--${v.status || "available"}">${v.status || "available"}</span></td>
+          <td style="display:flex; gap:0.5rem;">
+            <button class="btn btn--secondary btn--sm" data-edit="${v.id}">Edit</button>
+            <button class="btn btn--outline btn--sm" data-del="${v.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("button[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const v = vehiclesList.find((item) => item.id === btn.dataset.edit);
+          if (!v) return;
+          document.getElementById("v-id").value = v.id;
+          document.getElementById("v-name").value = v.name || "";
+          document.getElementById("v-category").value = v.category || "car";
+          document.getElementById("v-seats").value = v.seats || 4;
+          document.getElementById("v-price").value = v.pricePerDay || 0;
+          document.getElementById("v-image").value = v.imageUrl || "";
+          document.getElementById("v-status").value = v.status || "available";
+          formTitle.textContent = "Edit Vehicle";
+          submitBtn.textContent = "Update Vehicle";
+          cancelBtn.style.display = "inline-flex";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      tbody.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await removeDocument("vehicles", btn.dataset.del);
+          showToast("Vehicle deleted.", "success");
+          document.getElementById("import-vehicles-btn").addEventListener("click", async () => {
+      const defaults = [
+        { name: "Toyota Avanza", category: "car", seats: 6, pricePerDay: 550000, imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Toyota Innova Reborn", category: "car", seats: 7, pricePerDay: 850000, imageUrl: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Yamaha NMAX 155", category: "motorcycle", seats: 2, pricePerDay: 250000, imageUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", status: "available" }
+      ];
+      for (const item of defaults) {
+        await createDocument("vehicles", item);
+      }
+      showToast("Data awal kendaraan berhasil diimpor!", "success");
+      loadVehicles();
+    });
+
+    loadVehicles();
+        });
+      });
+    }
+
+    document.getElementById("import-vehicles-btn").addEventListener("click", async () => {
+      const defaults = [
+        { name: "Toyota Avanza", category: "car", seats: 6, pricePerDay: 550000, imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Toyota Innova Reborn", category: "car", seats: 7, pricePerDay: 850000, imageUrl: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Yamaha NMAX 155", category: "motorcycle", seats: 2, pricePerDay: 250000, imageUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", status: "available" }
+      ];
+      for (const item of defaults) {
+        await createDocument("vehicles", item);
+      }
+      showToast("Data awal kendaraan berhasil diimpor!", "success");
+      loadVehicles();
+    });
+
+    loadVehicles();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("v-id").value;
+      const payload = {
+        name: document.getElementById("v-name").value.trim(),
+        category: document.getElementById("v-category").value,
+        seats: Number(document.getElementById("v-seats").value),
+        pricePerDay: Number(document.getElementById("v-price").value),
+        imageUrl: document.getElementById("v-image").value.trim(),
+        status: document.getElementById("v-status").value
+      };
+
+      if (id) {
+        await updateDocument("vehicles", id, payload);
+        showToast("Vehicle updated!", "success");
+      } else {
+        await createDocument("vehicles", payload);
+        showToast("Vehicle added!", "success");
+      }
+      resetForm();
+      document.getElementById("import-vehicles-btn").addEventListener("click", async () => {
+      const defaults = [
+        { name: "Toyota Avanza", category: "car", seats: 6, pricePerDay: 550000, imageUrl: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Toyota Innova Reborn", category: "car", seats: 7, pricePerDay: 850000, imageUrl: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80", status: "available" },
+        { name: "Yamaha NMAX 155", category: "motorcycle", seats: 2, pricePerDay: 250000, imageUrl: "https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80", status: "available" }
+      ];
+      for (const item of defaults) {
+        await createDocument("vehicles", item);
+      }
+      showToast("Data awal kendaraan berhasil diimpor!", "success");
+      loadVehicles();
+    });
+
+    loadVehicles();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

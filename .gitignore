@@ -1,0 +1,16 @@
+# Firebase & Environment
+.env
+.env.local
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.firebase/
+
+# Node / Tooling (if used for Firebase CLI)
+node_modules/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

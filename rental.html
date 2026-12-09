@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rental Catalog — TOUR PENUJAK</title>
+  <meta name="description" content="Browse cars and motorcycles with professional drivers in Lombok. Book your vehicle with TOUR PENUJAK.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 class="page-banner__title" data-i18n="nav_rental">Rental</h1>
+        <p class="page-banner__subtitle">Choose from our fleet of cars and motorcycles — all with experienced local drivers.</p>
+      </div>
+    </section>
+
+    <section class="section section--cream">
+      <div class="container">
+        <div class="notice-banner" data-i18n="rental_notice">
+          All rentals include a professional driver. Self-drive (lepas kunci) is not available.
+        </div>
+
+        <div class="filter-bar">
+          <input type="search" id="search-input" class="form-control" data-i18n="search_placeholder" placeholder="Search vehicle name or brand...">
+          <select id="category-filter" class="form-control">
+            <option value="all" data-i18n="filter_all_categories">All Categories</option>
+            <option value="car" data-i18n="filter_car">Car</option>
+            <option value="motorcycle" data-i18n="filter_motorcycle">Motorcycle</option>
+          </select>
+          <select id="price-filter" class="form-control">
+            <option value="all" data-i18n="filter_all_prices">All Prices</option>
+            <option value="under500">Under Rp 500.000</option>
+            <option value="500to800">Rp 500.000 - Rp 800.000</option>
+            <option value="above800">Above Rp 800.000</option>
+          </select>
+        </div>
+
+        <div class="grid-3" id="rental-grid">
+          <article class="card vehicle-card" data-category="car" data-price="550000" data-name="toyota avanza">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Toyota Avanza" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Toyota Avanza</h3>
+              <div class="vehicle-meta">
+                <span>🚗 Car</span>
+                <span>👥 6 Seats</span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 550.000 <small>/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--primary btn--sm" data-i18n="btn_book_now">Book Now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card vehicle-card" data-category="car" data-price="850000" data-name="toyota innova reborn">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80" alt="Toyota Innova Reborn" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Toyota Innova Reborn</h3>
+              <div class="vehicle-meta">
+                <span>🚗 Car</span>
+                <span>👥 7 Seats</span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 850.000 <small>/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--primary btn--sm" data-i18n="btn_book_now">Book Now</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card vehicle-card" data-category="motorcycle" data-price="250000" data-name="yamaha nmax 155">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" alt="Yamaha NMAX 155" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Yamaha NMAX 155</h3>
+              <div class="vehicle-meta">
+                <span>🏍️ Motorcycle</span>
+                <span>👥 2 Seats</span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 250.000 <small>/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--primary btn--sm" data-i18n="btn_book_now">Book Now</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "./js/components/layout.js";
+    import { getCollection, formatRupiah } from "./js/firebase/firestore.js";
+    initLayout("rental");
+
+    const grid = document.getElementById("rental-grid");
+    getCollection("vehicles").then((items) => {
+      if (!items.length) return;
+      grid.innerHTML = items.map((v) => `
+        <article class="card vehicle-card" data-category="${v.category}" data-price="${v.pricePerDay}" data-name="${v.name.toLowerCase()}">
+          <div class="card__media">
+            <img src="${v.imageUrl || "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80"}" alt="${v.name}" loading="lazy">
+            <span class="card__badge card__badge--available">${v.status || "Available"}</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__title">${v.name}</h3>
+            <div class="vehicle-meta">
+              <span>${v.category === "motorcycle" ? "🏍️ Motorcycle" : "🚗 Car"}</span>
+              <span>👥 ${v.seats} Seats</span>
+              <span>🧑‍✈️ Driver Included</span>
+            </div>
+            <div class="vehicle-price">
+              <span class="vehicle-price__amount">${formatRupiah(v.pricePerDay)} <small>/ day</small></span>
+              <a href="vehicle-detail.html" class="btn btn--primary btn--sm" data-i18n="btn_book_now">Book Now</a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }).catch(() => {});
+
+    const searchInput = document.getElementById("search-input");
+    const catFilter = document.getElementById("category-filter");
+    const priceFilter = document.getElementById("price-filter");
+    const cards = document.querySelectorAll(".vehicle-card");
+
+    function filterVehicles() {
+      const q = searchInput.value.toLowerCase().trim();
+      const cat = catFilter.value;
+      const price = priceFilter.value;
+
+      cards.forEach((card) => {
+        const name = card.dataset.name;
+        const cCat = card.dataset.category;
+        const cPrice = Number(card.dataset.price);
+
+        const matchQ = !q || name.includes(q);
+        const matchCat = cat === "all" || cCat === cat;
+        let matchPrice = true;
+        if (price === "under500") matchPrice = cPrice < 500000;
+        if (price === "500to800") matchPrice = cPrice >= 500000 && cPrice <= 800000;
+        if (price === "above800") matchPrice = cPrice > 800000;
+
+        card.style.display = matchQ && matchCat && matchPrice ? "" : "none";
+      });
+    }
+
+    searchInput.addEventListener("input", filterVehicles);
+    catFilter.addEventListener("change", filterVehicles);
+    priceFilter.addEventListener("change", filterVehicles);
+  </script>
+</body>
+</html>

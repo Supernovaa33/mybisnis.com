@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Driver Profile — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link">Dashboard</a>
+        <a href="assignments.html" class="sidebar__link">My Assignments</a>
+        <a href="chat.html" class="sidebar__link">Chat Customer</a>
+        <a href="profile.html" class="sidebar__link active">Profile</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Driver Profile</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="max-width: 540px;">
+          <form id="profile-form" class="auth-form">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="prof-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone / WhatsApp</label>
+              <input type="tel" id="prof-phone" class="form-control" required>
+            </div>
+            <button type="submit" class="btn btn--primary">Save Profile</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getDocument, updateDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    requireAuth(["driver"], "../");
+    let currentUser = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUser = user;
+      const profile = await getDocument("users", user.uid);
+      if (profile) {
+        document.getElementById("prof-name").value = profile.name || "";
+        document.getElementById("prof-phone").value = profile.phone || "";
+      }
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      await updateDocument("users", currentUser.uid, {
+        name: document.getElementById("prof-name").value.trim(),
+        phone: document.getElementById("prof-phone").value.trim()
+      });
+      showToast("Profile updated!", "success");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

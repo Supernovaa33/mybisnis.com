@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payments — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link">My Bookings</a>
+        <a href="payment.html" class="sidebar__link active">Payments</a>
+        <a href="chat.html" class="sidebar__link">Chat Driver</a>
+        <a href="profile.html" class="sidebar__link">Profile</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Payments</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="margin-bottom: 2rem;">
+          <h2 class="card__title">Upload Payment Proof</h2>
+          <form id="payment-form" class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+            <select id="booking-select" class="form-control" required>
+              <option value="">Select Booking...</option>
+            </select>
+            <select id="payment-method" class="form-control" required>
+              <option value="bank_transfer">Bank Transfer</option>
+              <option value="cash">Cash Payment</option>
+            </select>
+            <input type="file" id="proof-file" class="form-control" accept="image/*" required>
+            <button type="submit" class="btn btn--primary">Submit Payment Proof</button>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Booking</th>
+                <th>Method</th>
+                <th>Status</th>
+                <th>Proof</th>
+              </tr>
+            </thead>
+            <tbody id="payments-body">
+              <tr><td colspan="4">Loading payments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getCollection, createDocument, uploadFile } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    requireAuth(["customer"], "../");
+    let currentUser = null;
+
+    async function loadPayments() {
+      if (!currentUser) return;
+      const bookings = await getCollection("bookings", [["customerId", "==", currentUser.uid]]);
+      document.getElementById("booking-select").innerHTML = `<option value="">Select Booking...</option>` +
+        bookings.map((b) => `<option value="${b.id}">${b.vehicleName} (${b.pickupDate})</option>`).join("");
+
+      const payments = await getCollection("payments", [["customerId", "==", currentUser.uid]]);
+      const tbody = document.getElementById("payments-body");
+      if (!payments.length) {
+        tbody.innerHTML = `<tr><td colspan="4">No payments submitted yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = payments.map((p) => `
+        <tr>
+          <td>${p.bookingId}</td>
+          <td>${p.method}</td>
+          <td><span class="badge badge--${p.status}">${p.status}</span></td>
+          <td>${p.proofUrl ? `<a href="${p.proofUrl}" target="_blank" class="btn btn--outline btn--sm">View</a>` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        loadPayments();
+      }
+    });
+
+    document.getElementById("payment-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const file = document.getElementById("proof-file").files[0];
+      const bookingId = document.getElementById("booking-select").value;
+      const method = document.getElementById("payment-method").value;
+
+      const proofUrl = await uploadFile(`payment_proofs/${currentUser.uid}/${Date.now()}_${file.name}`, file);
+      await createDocument("payments", {
+        customerId: currentUser.uid,
+        bookingId,
+        method,
+        proofUrl,
+        status: "waiting_verification"
+      });
+      showToast("Payment proof uploaded! Waiting for Admin verification.", "success");
+      e.target.reset();
+      loadPayments();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact — TOUR PENUJAK</title>
+  <meta name="description" content="Contact TOUR PENUJAK in Penujak, Praya Barat, Central Lombok for vehicle rental and tour inquiries.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 class="page-banner__title" data-i18n="nav_contact">Contact</h1>
+        <p class="page-banner__subtitle">Reach out to our team in Penujak, Praya Barat, Central Lombok.</p>
+      </div>
+    </section>
+
+    <section class="section section--cream">
+      <div class="container grid-2">
+        <div class="feature-card">
+          <h2 class="card__title">Business Information</h2>
+          <p class="card__text"><strong>Address:</strong> <span id="contact-address">Penujak, Praya Barat, Lombok Tengah, NTB, Indonesia</span></p>
+          <p class="card__text"><strong>Operational Area:</strong> Lombok, Nusa Tenggara Barat</p>
+          <p class="card__text"><strong>WhatsApp:</strong> <span id="contact-whatsapp">Not configured yet</span></p>
+          <p class="card__text"><strong>Instagram:</strong> <span id="contact-instagram">Not configured yet</span></p>
+          <p class="card__text"><strong>Email:</strong> <span id="contact-email">Not configured yet</span></p>
+          <div style="margin-top: 1.5rem; border-radius: 12px; overflow: hidden;">
+            <iframe
+              id="contact-map"
+              title="Penujak Lombok Map"
+              src="https://www.google.com/maps?q=Penujak,Praya+Barat,Lombok+Tengah&output=embed"
+              width="100%"
+              height="260"
+              style="border:0;"
+              loading="lazy">
+            </iframe>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <h2 class="card__title">Send Us a Message</h2>
+          <form id="contact-form" style="display: flex; flex-direction: column; gap: 1rem;">
+            <input type="text" class="form-control" placeholder="Your Name" required>
+            <input type="email" class="form-control" placeholder="Your Email" required>
+            <textarea class="form-control" rows="5" placeholder="Your Message" required></textarea>
+            <button type="submit" class="btn btn--primary btn--lg">Send Message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout, showToast } from "./js/components/layout.js";
+    import { getSiteSettings } from "./js/services/site-service.js";
+    initLayout("contact");
+
+    getSiteSettings().then(({ data }) => {
+      if (data.address) document.getElementById("contact-address").textContent = data.address;
+      if (data.whatsapp) document.getElementById("contact-whatsapp").textContent = data.whatsapp;
+      if (data.email) document.getElementById("contact-email").textContent = data.email;
+      if (data.instagram) {
+        const raw = data.instagram.trim();
+        const url = raw.startsWith("http") ? raw : `https://instagram.com/${raw.replace(/^@/, "")}`;
+        const match = url.match(/instagram\.com\/([^/?#]+)/i);
+        const label = match ? `@${match[1]}` : (raw.startsWith("@") ? raw : `@${raw}`);
+        document.getElementById("contact-instagram").innerHTML = `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color:var(--color-primary); font-weight:600;">${label}</a>`;
+      }
+      if (data.mapsQuery) {
+        document.getElementById("contact-map").src = `https://www.google.com/maps?q=${encodeURIComponent(data.mapsQuery)}&output=embed`;
+      }
+    });
+
+    document.getElementById("contact-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      showToast("Firebase is not configured yet. Connect Firebase to enable message submission.", "info");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link active" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link" data-i18n="dash_bookings">Bookings</a>
+        <a href="users.html" class="sidebar__link" data-i18n="dash_users">Users</a>
+        <a href="vehicles.html" class="sidebar__link" data-i18n="dash_vehicles">Vehicles</a>
+        <a href="destinations.html" class="sidebar__link">Destinations</a>
+        <a href="gallery.html" class="sidebar__link">Gallery</a>
+        <a href="payments.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="website-content.html" class="sidebar__link" data-i18n="dash_web_content">Website Content</a>
+        <a href="website-settings.html" class="sidebar__link" data-i18n="dash_web_settings">Website Settings</a>
+        <a href="../index.html" class="sidebar__link" data-i18n="dash_view_site">View Public Site</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;" data-i18n="dash_admin_title">Admin Dashboard</h1>
+        <span style="font-size: 0.875rem; font-weight: 600; color: var(--color-primary);">Admin</span>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-card__label">Total Bookings</div>
+            <div class="stat-card__value" id="stat-bookings">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Pending Bookings</div>
+            <div class="stat-card__value" id="stat-pending">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Total Vehicles</div>
+            <div class="stat-card__value" id="stat-vehicles">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Confirmed Revenue</div>
+            <div class="stat-card__value" id="stat-revenue">Rp 0</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <h2 class="card__title">Business & Website Control Center</h2>
+          <p class="card__text">Manage bookings, vehicles, payments, and edit your public website content and settings directly from the sidebar.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, formatRupiah } from "../js/firebase/firestore.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("dashboard");
+    requireAuth(["admin"], "../");
+
+    async function loadStats() {
+      const [bookings, vehicles] = await Promise.all([
+        getCollection("bookings"),
+        getCollection("vehicles")
+      ]);
+      document.getElementById("stat-bookings").textContent = bookings.length;
+      document.getElementById("stat-pending").textContent = bookings.filter((b) => b.status === "pending").length;
+      document.getElementById("stat-vehicles").textContent = vehicles.length;
+      const revenue = bookings
+        .filter((b) => b.paymentStatus === "paid")
+        .reduce((sum, b) => sum + Number(b.finalPrice || b.estimatedPrice || 0), 0);
+      document.getElementById("stat-revenue").textContent = formatRupiah(revenue);
+    }
+
+    loadStats();
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

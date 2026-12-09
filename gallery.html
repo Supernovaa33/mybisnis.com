@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery — TOUR PENUJAK</title>
+  <meta name="description" content="Photos of our vehicles, Lombok destinations, and happy travelers with TOUR PENUJAK.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 class="page-banner__title" data-i18n="nav_gallery">Gallery</h1>
+        <p class="page-banner__subtitle">Moments from our fleet, Lombok destinations, and memorable journeys.</p>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container gallery-grid" id="gallery-grid">
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80" alt="Lombok Coastline" loading="lazy">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Rental Car" loading="lazy">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80" alt="Mandalika Beach" loading="lazy">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" alt="Motorcycle Fleet" loading="lazy">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Selong Belanak" loading="lazy">
+        </div>
+        <div class="gallery-item">
+          <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="Sembalun Highlands" loading="lazy">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "./js/components/layout.js";
+    import { getCollection } from "./js/firebase/firestore.js";
+    initLayout("gallery");
+
+    getCollection("gallery").then((items) => {
+      if (!items.length) return;
+      const grid = document.getElementById("gallery-grid");
+      grid.innerHTML = items.map((g) => `
+        <div class="gallery-item">
+          <img src="${g.imageUrl}" alt="${g.title || "Gallery"}" loading="lazy">
+        </div>
+      `).join("");
+    }).catch(() => {});
+  </script>
+</body>
+</html>

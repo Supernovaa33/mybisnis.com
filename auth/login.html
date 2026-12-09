@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login — TOUR PENUJAK</title>
+  <meta name="description" content="Login to your TOUR PENUJAK account to manage bookings and travel in Lombok.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="auth-section">
+      <div class="auth-card">
+        <div class="auth-card__header">
+          <h1 class="auth-card__title">Welcome Back</h1>
+          <p class="auth-card__subtitle">Sign in to your TOUR PENUJAK account</p>
+        </div>
+
+        <div id="auth-alert" class="alert alert--error" role="alert"></div>
+
+        <form id="login-form" class="auth-form">
+          <div class="form-group">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" id="email" class="form-control" placeholder="you@example.com" required autocomplete="email">
+          </div>
+
+          <div class="form-group">
+            <label for="password" class="form-label">Password</label>
+            <input type="password" id="password" class="form-control" placeholder="••••••••" required autocomplete="current-password">
+          </div>
+
+          <div class="auth-links">
+            <a href="forgot-password.html">Forgot Password?</a>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn--primary btn--lg" style="width: 100%; margin-top: 0.5rem;">
+            Login
+          </button>
+        </form>
+
+        <div class="auth-footer">
+          Don't have an account? <a href="register.html">Register</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "../js/components/layout.js";
+    import { loginUser, getDashboardUrl } from "../js/firebase/auth.js";
+
+    initLayout("login", "../");
+
+    const form = document.getElementById("login-form");
+    const alertBox = document.getElementById("auth-alert");
+    const submitBtn = document.getElementById("submit-btn");
+
+    function showError(msg) {
+      alertBox.textContent = msg;
+      alertBox.className = "alert alert--error";
+      alertBox.style.display = "block";
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alertBox.style.display = "none";
+
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Signing in...";
+
+      try {
+        const { profile } = await loginUser(email, password);
+        window.location.href = getDashboardUrl(profile.role, "../");
+      } catch (err) {
+        showError(err.message || "Login failed. Please check your credentials.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Login";
+      }
+    });
+  </script>
+</body>
+</html>

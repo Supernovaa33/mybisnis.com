@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOUR PENUJAK — Travel & Vehicle Rental in Lombok</title>
+  <meta name="description" content="Explore Lombok with comfort and confidence. Professional car and motorcycle rental with experienced local drivers in Penujak, Central Lombok.">
+  <meta property="og:title" content="TOUR PENUJAK — Explore More, Travel Better.">
+  <meta property="og:description" content="Professional travel & vehicle rental with local drivers in Lombok, NTB, Indonesia.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <div id="firebase-notice" class="notice-banner container" style="display:none; margin-top: 1rem;"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <img
+        src="https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1600&q=80"
+        alt="Lombok Tropical Coastline"
+        class="hero__bg"
+        loading="eager"
+      >
+      <div class="hero__overlay"></div>
+      <div class="container hero__content">
+        <span class="hero__tagline" data-i18n="hero_tagline">Explore More, Travel Better.</span>
+        <h1 class="hero__title" data-i18n="hero_title">Discover Lombok with Comfort and Confidence.</h1>
+        <p class="hero__subtitle" data-i18n="hero_subtitle">
+          Professional travel & vehicle rental with experienced local drivers in Penujak, Central Lombok.
+        </p>
+        <div class="hero__actions">
+          <a href="rental.html" class="btn btn--primary btn--lg" data-i18n="hero_cta_rental">Explore Rental</a>
+          <a href="destinations.html" class="btn btn--outline-light btn--lg" data-i18n="hero_cta_destinations">Discover Lombok</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Vehicles -->
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="section_featured_badge">Our Fleet</span>
+          <h2 class="section-title" data-i18n="section_featured_title">Featured Vehicles</h2>
+          <p class="section-subtitle" data-i18n="section_featured_sub">
+            Well-maintained cars and motorcycles with professional local drivers.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80" alt="Toyota Avanza" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Toyota Avanza</h3>
+              <div class="vehicle-meta">
+                <span>🚗 Car</span>
+                <span>👥 6 <span data-i18n="seats">Seats</span></span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 550.000 <small data-i18n="per_day">/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--secondary btn--sm" data-i18n="btn_details">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80" alt="Toyota Innova Reborn" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Toyota Innova Reborn</h3>
+              <div class="vehicle-meta">
+                <span>🚗 Car</span>
+                <span>👥 7 <span data-i18n="seats">Seats</span></span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 850.000 <small data-i18n="per_day">/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--secondary btn--sm" data-i18n="btn_details">View Details</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1558981403-c5f9899a28bc?auto=format&fit=crop&w=800&q=80" alt="Yamaha NMAX" loading="lazy">
+              <span class="card__badge card__badge--available">Available</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Yamaha NMAX 155</h3>
+              <div class="vehicle-meta">
+                <span>🏍️ Motorcycle</span>
+                <span>👥 2 <span data-i18n="seats">Seats</span></span>
+                <span>🧑‍✈️ Driver Included</span>
+              </div>
+              <div class="vehicle-price">
+                <span class="vehicle-price__amount">Rp 250.000 <small data-i18n="per_day">/ day</small></span>
+                <a href="vehicle-detail.html" class="btn btn--secondary btn--sm" data-i18n="btn_details">View Details</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Choose Us -->
+    <section class="section section--cream">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="section_why_badge">Why Choose Us</span>
+          <h2 class="section-title" data-i18n="section_why_title">Travel Lombok Without Worry</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="feature-card">
+            <div class="feature-card__icon">🧑‍✈️</div>
+            <h3 class="card__title">Experienced Drivers</h3>
+            <p class="card__text">Friendly local drivers from Penujak who know every route and hidden gem in Lombok.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">🛡️</div>
+            <h3 class="card__title">Safe & Clean Fleet</h3>
+            <p class="card__text">Regularly serviced vehicles, clean interiors, and full comfort for long trips.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">💎</div>
+            <h3 class="card__title">Transparent Pricing</h3>
+            <p class="card__text">Clear base rates, distance estimates, and no hidden fees.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-card__icon">💬</div>
+            <h3 class="card__title">24/7 Support</h3>
+            <p class="card__text">Direct WhatsApp and website chat support before and during your trip.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Destinations -->
+    <section class="section section--white">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="section_dest_badge">Top Spots</span>
+          <h2 class="section-title" data-i18n="section_dest_title">Popular Destinations</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80" alt="Kuta Mandalika" loading="lazy">
+              <span class="card__badge card__badge--gold">Central Lombok</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Kuta Mandalika</h3>
+              <p class="card__text">Iconic white-sand beaches, Mandalika Circuit, and breathtaking coastal hills.</p>
+              <a href="destinations.html" class="btn btn--outline btn--sm" data-i18n="btn_details">View Details</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Selong Belanak" loading="lazy">
+              <span class="card__badge card__badge--gold">West Praya</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Selong Belanak Beach</h3>
+              <p class="card__text">Gentle waves perfect for beginner surfing and relaxing sunset views.</p>
+              <a href="destinations.html" class="btn btn--outline btn--sm" data-i18n="btn_details">View Details</a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card__media">
+              <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="Mount Rinjani Sembalun" loading="lazy">
+              <span class="card__badge card__badge--gold">East Lombok</span>
+            </div>
+            <div class="card__body">
+              <h3 class="card__title">Sembalun & Rinjani</h3>
+              <p class="card__text">Cool highland valleys, scenic viewpoints, and lush strawberry farms.</p>
+              <a href="destinations.html" class="btn btn--outline btn--sm" data-i18n="btn_details">View Details</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="section section--cream">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-badge" data-i18n="section_how_badge">Simple Process</span>
+          <h2 class="section-title" data-i18n="section_how_title">How It Works</h2>
+        </div>
+
+        <div class="grid-4">
+          <div class="feature-card">
+            <h3 class="card__title">1. Choose Vehicle</h3>
+            <p class="card__text">Browse our cars and motorcycles with driver included.</p>
+          </div>
+          <div class="feature-card">
+            <h3 class="card__title">2. Submit Booking</h3>
+            <p class="card__text">Select your pickup date, location, and destination.</p>
+          </div>
+          <div class="feature-card">
+            <h3 class="card__title">3. Confirm & Pay</h3>
+            <p class="card__text">Admin confirms availability & final price, then you complete payment.</p>
+          </div>
+          <div class="feature-card">
+            <h3 class="card__title">4. Enjoy Your Trip</h3>
+            <p class="card__text">Your assigned driver picks you up on time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="section section--dark" style="text-align: center;">
+      <div class="container">
+        <h2 class="section-title" data-i18n="cta_title">Ready to Explore Lombok?</h2>
+        <p class="section-subtitle" style="margin-bottom: 2rem;" data-i18n="cta_subtitle">
+          Book your vehicle with a trusted local driver today.
+        </p>
+        <a href="rental.html" class="btn btn--primary btn--lg" data-i18n="cta_button">Book Now</a>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "./js/components/layout.js";
+    initLayout("home");
+  </script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Content Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link" data-i18n="dash_bookings">Bookings</a>
+        <a href="users.html" class="sidebar__link" data-i18n="dash_users">Users</a>
+        <a href="vehicles.html" class="sidebar__link" data-i18n="dash_vehicles">Vehicles</a>
+        <a href="destinations.html" class="sidebar__link">Destinations</a>
+        <a href="gallery.html" class="sidebar__link">Gallery</a>
+        <a href="payments.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="website-content.html" class="sidebar__link active" data-i18n="dash_web_content">Website Content</a>
+        <a href="website-settings.html" class="sidebar__link" data-i18n="dash_web_settings">Website Settings</a>
+        <a href="../index.html" class="sidebar__link" data-i18n="dash_view_site">View Public Site</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Website Content Management</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="max-width: 720px;">
+          <h2 class="card__title">Edit Homepage & About Content</h2>
+          <form id="content-form" class="auth-form" style="margin-top: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Hero Title</label>
+              <input type="text" id="hero-title" class="form-control" placeholder="Discover Lombok with Comfort and Confidence.">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Hero Subtitle</label>
+              <textarea id="hero-subtitle" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+              <label class="form-label">About Us Story</label>
+              <textarea id="about-story" class="form-control" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn--primary">Save Content</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getDocument, setDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("website-content");
+    requireAuth(["admin"], "../");
+
+    async function loadContent() {
+      const data = await getDocument("website_content", "homepage");
+      if (data) {
+        document.getElementById("hero-title").value = data.heroTitle || "";
+        document.getElementById("hero-subtitle").value = data.heroSubtitle || "";
+        document.getElementById("about-story").value = data.aboutStory || "";
+      }
+    }
+
+    loadContent();
+
+    document.getElementById("content-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await setDocument("website_content", "homepage", {
+        heroTitle: document.getElementById("hero-title").value.trim(),
+        heroSubtitle: document.getElementById("hero-subtitle").value.trim(),
+        aboutStory: document.getElementById("about-story").value.trim()
+      });
+      showToast("Website content saved to Firestore!", "success");
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

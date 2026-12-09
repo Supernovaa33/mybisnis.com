@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link" data-i18n="dash_bookings">Bookings</a>
+        <a href="users.html" class="sidebar__link active" data-i18n="dash_users">Users</a>
+        <a href="vehicles.html" class="sidebar__link" data-i18n="dash_vehicles">Vehicles</a>
+        <a href="destinations.html" class="sidebar__link">Destinations</a>
+        <a href="gallery.html" class="sidebar__link">Gallery</a>
+        <a href="payments.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="website-content.html" class="sidebar__link" data-i18n="dash_web_content">Website Content</a>
+        <a href="website-settings.html" class="sidebar__link" data-i18n="dash_web_settings">Website Settings</a>
+        <a href="../index.html" class="sidebar__link" data-i18n="dash_view_site">View Public Site</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">User Management</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Role</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="users-body">
+              <tr><td colspan="5">Loading users...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, updateDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("users");
+    requireAuth(["admin"], "../");
+
+    async function loadUsers() {
+      const users = await getCollection("users");
+      const tbody = document.getElementById("users-body");
+      if (!users.length) {
+        tbody.innerHTML = `<tr><td colspan="5">No users found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = users.map((u) => `
+        <tr>
+          <td>${u.name || "-"}</td>
+          <td>${u.email || "-"}</td>
+          <td>${u.phone || "-"}</td>
+          <td>
+            <select class="form-control role-select" data-id="${u.id}" style="width:auto; padding:0.35rem 0.6rem;">
+              <option value="customer" ${u.role === "customer" ? "selected" : ""}>customer</option>
+              <option value="driver" ${u.role === "driver" ? "selected" : ""}>driver</option>
+              <option value="admin" ${u.role === "admin" ? "selected" : ""}>admin</option>
+            </select>
+          </td>
+          <td>
+            <select class="form-control status-select" data-id="${u.id}" style="width:auto; padding:0.35rem 0.6rem;">
+              <option value="active" ${u.status === "active" ? "selected" : ""}>active</option>
+              <option value="inactive" ${u.status === "inactive" ? "selected" : ""}>inactive</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll(".role-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          await updateDocument("users", sel.dataset.id, { role: sel.value });
+          showToast(`Role updated to ${sel.value}`, "success");
+        });
+      });
+
+      tbody.querySelectorAll(".status-select").forEach((sel) => {
+        sel.addEventListener("change", async () => {
+          await updateDocument("users", sel.dataset.id, { status: sel.value });
+          showToast(`Status updated to ${sel.value}`, "success");
+        });
+      });
+    }
+
+    loadUsers();
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

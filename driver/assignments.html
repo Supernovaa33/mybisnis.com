@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Assignments — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link">Dashboard</a>
+        <a href="assignments.html" class="sidebar__link active">My Assignments</a>
+        <a href="chat.html" class="sidebar__link">Chat Customer</a>
+        <a href="profile.html" class="sidebar__link">Profile</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">My Assignments</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Date</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="assignments-body">
+              <tr><td colspan="6">Loading assignments...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getCollection, updateDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    requireAuth(["driver"], "../");
+    let currentUser = null;
+
+    async function loadAssignments() {
+      if (!currentUser) return;
+      const bookings = await getCollection("bookings", [["driverId", "==", currentUser.uid]]);
+      const tbody = document.getElementById("assignments-body");
+      if (!bookings.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No assignments yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bookings.map((b) => `
+        <tr>
+          <td>${b.customerEmail || "-"}</td>
+          <td>${b.vehicleName || "-"}</td>
+          <td>${b.pickupDate || "-"}</td>
+          <td>${b.pickupLocation} → ${b.destination}</td>
+          <td><span class="badge badge--${b.status}">${b.status}</span></td>
+          <td>
+            <button class="btn btn--primary btn--sm" data-id="${b.id}" data-next="ongoing">Start Trip</button>
+            <button class="btn btn--secondary btn--sm" data-id="${b.id}" data-next="completed">Complete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await updateDocument("bookings", btn.dataset.id, { status: btn.dataset.next });
+          showToast(`Trip status updated to ${btn.dataset.next}`, "success");
+          loadAssignments();
+        });
+      });
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        loadAssignments();
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

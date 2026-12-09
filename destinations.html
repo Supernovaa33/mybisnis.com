@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destinations — TOUR PENUJAK</title>
+  <meta name="description" content="Explore top tourist destinations in Lombok, NTB with TOUR PENUJAK.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 class="page-banner__title" data-i18n="nav_destinations">Destinations</h1>
+        <p class="page-banner__subtitle">Discover Lombok's iconic beaches, highlands, and cultural heritage.</p>
+      </div>
+    </section>
+
+    <section class="section section--cream">
+      <div class="container grid-3" id="destinations-grid">
+        <article class="card">
+          <div class="card__media">
+            <img src="https://images.unsplash.com/photo-1518548419970-58e3b4079ab2?auto=format&fit=crop&w=800&q=80" alt="Kuta Mandalika" loading="lazy">
+            <span class="card__badge card__badge--gold">Central Lombok</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__title">Kuta Mandalika</h3>
+            <p class="card__text">White sand beaches, Bukit Merese sunset, and Mandalika International Circuit.</p>
+            <a href="https://maps.google.com/?q=Kuta+Mandalika+Lombok" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Google Maps</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__media">
+            <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80" alt="Selong Belanak" loading="lazy">
+            <span class="card__badge card__badge--gold">West Praya</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__title">Selong Belanak Beach</h3>
+            <p class="card__text">Crescent-shaped bay with gentle waves, ideal for swimming and beginner surfing.</p>
+            <a href="https://maps.google.com/?q=Selong+Belanak+Beach+Lombok" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Google Maps</a>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card__media">
+            <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80" alt="Sembalun" loading="lazy">
+            <span class="card__badge card__badge--gold">East Lombok</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__title">Sembalun Valley</h3>
+            <p class="card__text">Scenic mountain valley at the foot of Mount Rinjani with cool highland air.</p>
+            <a href="https://maps.google.com/?q=Sembalun+Lombok" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Google Maps</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "./js/components/layout.js";
+    import { getCollection } from "./js/firebase/firestore.js";
+    initLayout("destinations");
+
+    getCollection("destinations").then((items) => {
+      if (!items.length) return;
+      const grid = document.getElementById("destinations-grid");
+      grid.innerHTML = items.map((d) => `
+        <article class="card">
+          <div class="card__media">
+            <img src="${d.imageUrl}" alt="${d.name}" loading="lazy">
+            <span class="card__badge card__badge--gold">${d.location}</span>
+          </div>
+          <div class="card__body">
+            <h3 class="card__title">${d.name}</h3>
+            <p class="card__text">${d.description}</p>
+            <a href="${d.mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">Google Maps</a>
+          </div>
+        </article>
+      `).join("");
+    }).catch(() => {});
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar"></aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Gallery Management</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="margin-bottom: 2rem;">
+          <h2 class="card__title" id="g-form-title">Add Gallery Photo</h2>
+          <form id="gallery-form" class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="g-id">
+            <input type="text" id="g-title" class="form-control" placeholder="Photo Caption / Title" required>
+            <input type="file" id="g-file" class="form-control" accept="image/*">
+            <div style="grid-column: 1 / -1; display: flex; gap: 0.75rem;">
+              <button type="submit" id="g-submit-btn" class="btn btn--primary">Upload Photo</button>
+              <button type="button" id="g-cancel-btn" class="btn btn--outline" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="gallery-grid" id="gallery-admin-grid">
+          <p>Loading gallery...</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, createDocument, updateDocument, removeDocument, uploadFile } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("gallery");
+    requireAuth(["admin"], "../");
+
+    let galleryList = [];
+    const form = document.getElementById("gallery-form");
+    const formTitle = document.getElementById("g-form-title");
+    const submitBtn = document.getElementById("g-submit-btn");
+    const cancelBtn = document.getElementById("g-cancel-btn");
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("g-id").value = "";
+      formTitle.textContent = "Add Gallery Photo";
+      submitBtn.textContent = "Upload Photo";
+      cancelBtn.style.display = "none";
+    }
+
+    cancelBtn.addEventListener("click", resetForm);
+
+    async function loadGallery() {
+      galleryList = await getCollection("gallery");
+      const grid = document.getElementById("gallery-admin-grid");
+      if (!galleryList.length) {
+        grid.innerHTML = `<p>No photos uploaded yet.</p>`;
+        return;
+      }
+      grid.innerHTML = galleryList.map((item) => `
+        <div class="card">
+          <div class="card__media">
+            <img src="${item.imageUrl}" alt="${item.title || "Gallery"}">
+          </div>
+          <div class="card__body" style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <span>${item.title || ""}</span>
+            <div style="display:flex; gap:0.4rem;">
+              <button class="btn btn--secondary btn--sm" data-edit="${item.id}">Edit</button>
+              <button class="btn btn--outline btn--sm" data-del="${item.id}">Delete</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll("button[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = galleryList.find((g) => g.id === btn.dataset.edit);
+          if (!item) return;
+          document.getElementById("g-id").value = item.id;
+          document.getElementById("g-title").value = item.title || "";
+          formTitle.textContent = "Edit Gallery Photo";
+          submitBtn.textContent = "Update Photo";
+          cancelBtn.style.display = "inline-flex";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      grid.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await removeDocument("gallery", btn.dataset.del);
+          showToast("Photo deleted.", "success");
+          loadGallery();
+        });
+      });
+    }
+
+    loadGallery();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("g-id").value;
+      const file = document.getElementById("g-file").files[0];
+      const title = document.getElementById("g-title").value.trim();
+
+      if (id) {
+        const payload = { title };
+        if (file) {
+          payload.imageUrl = await uploadFile(`public/gallery/${Date.now()}_${file.name}`, file);
+        }
+        await updateDocument("gallery", id, payload);
+        showToast("Gallery photo updated!", "success");
+      } else {
+        if (!file) {
+          showToast("Please select a photo to upload.", "error");
+          return;
+        }
+        const imageUrl = await uploadFile(`public/gallery/${Date.now()}_${file.name}`, file);
+        await createDocument("gallery", { title, imageUrl });
+        showToast("Photo uploaded to Gallery!", "success");
+      }
+      resetForm();
+      loadGallery();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Destination Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar"></aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Destination Management</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="margin-bottom: 2rem;">
+          <h2 class="card__title" id="d-form-title">Add New Destination</h2>
+          <form id="dest-form" class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+            <input type="hidden" id="d-id">
+            <input type="text" id="d-name" class="form-control" placeholder="Destination Name (e.g. Kuta Mandalika)" required>
+            <input type="text" id="d-location" class="form-control" placeholder="Location (e.g. Central Lombok)" required>
+            <input type="url" id="d-image" class="form-control" placeholder="Image URL (https://...)" required>
+            <input type="url" id="d-maps" class="form-control" placeholder="Google Maps Link (https://maps.google.com/...)" required>
+            <textarea id="d-desc" class="form-control" rows="2" placeholder="Short description..." style="grid-column: 1 / -1;" required></textarea>
+            <div style="grid-column: 1 / -1; display: flex; gap: 0.75rem;">
+              <button type="submit" id="d-submit-btn" class="btn btn--primary">Add Destination</button>
+              <button type="button" id="d-cancel-btn" class="btn btn--outline" style="display:none;">Cancel Edit</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="dest-body">
+              <tr><td colspan="3">Loading destinations...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, createDocument, updateDocument, removeDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("destinations");
+    requireAuth(["admin"], "../");
+
+    let destList = [];
+    const form = document.getElementById("dest-form");
+    const formTitle = document.getElementById("d-form-title");
+    const submitBtn = document.getElementById("d-submit-btn");
+    const cancelBtn = document.getElementById("d-cancel-btn");
+
+    function resetForm() {
+      form.reset();
+      document.getElementById("d-id").value = "";
+      formTitle.textContent = "Add New Destination";
+      submitBtn.textContent = "Add Destination";
+      cancelBtn.style.display = "none";
+    }
+
+    cancelBtn.addEventListener("click", resetForm);
+
+    async function loadDestinations() {
+      destList = await getCollection("destinations");
+      const tbody = document.getElementById("dest-body");
+      if (!destList.length) {
+        tbody.innerHTML = `<tr><td colspan="3">No destinations added yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = destList.map((d) => `
+        <tr>
+          <td>${d.name}</td>
+          <td>${d.location}</td>
+          <td style="display:flex; gap:0.5rem;">
+            <button class="btn btn--secondary btn--sm" data-edit="${d.id}">Edit</button>
+            <button class="btn btn--outline btn--sm" data-del="${d.id}">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("button[data-edit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const d = destList.find((item) => item.id === btn.dataset.edit);
+          if (!d) return;
+          document.getElementById("d-id").value = d.id;
+          document.getElementById("d-name").value = d.name || "";
+          document.getElementById("d-location").value = d.location || "";
+          document.getElementById("d-image").value = d.imageUrl || "";
+          document.getElementById("d-maps").value = d.mapsUrl || "";
+          document.getElementById("d-desc").value = d.description || "";
+          formTitle.textContent = "Edit Destination";
+          submitBtn.textContent = "Update Destination";
+          cancelBtn.style.display = "inline-flex";
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+
+      tbody.querySelectorAll("button[data-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await removeDocument("destinations", btn.dataset.del);
+          showToast("Destination deleted.", "success");
+          loadDestinations();
+        });
+      });
+    }
+
+    loadDestinations();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = document.getElementById("d-id").value;
+      const payload = {
+        name: document.getElementById("d-name").value.trim(),
+        location: document.getElementById("d-location").value.trim(),
+        imageUrl: document.getElementById("d-image").value.trim(),
+        mapsUrl: document.getElementById("d-maps").value.trim(),
+        description: document.getElementById("d-desc").value.trim()
+      };
+      if (id) {
+        await updateDocument("destinations", id, payload);
+        showToast("Destination updated!", "success");
+      } else {
+        await createDocument("destinations", payload);
+        showToast("Destination added!", "success");
+      }
+      resetForm();
+      loadDestinations();
+    });
+  </script>
+</body>
+</html>

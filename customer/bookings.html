@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Bookings — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link active">My Bookings</a>
+        <a href="payment.html" class="sidebar__link">Payments</a>
+        <a href="chat.html" class="sidebar__link">Chat Driver</a>
+        <a href="profile.html" class="sidebar__link">Profile</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">My Bookings</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="feature-card" style="margin-bottom: 2rem;">
+          <h2 class="card__title">Create New Booking</h2>
+          <form id="booking-form" class="grid-2" style="gap: 1rem; margin-top: 1rem;">
+            <select id="vehicle-select" class="form-control" required>
+              <option value="">Select Vehicle...</option>
+            </select>
+            <input type="date" id="pickup-date" class="form-control" required>
+            <input type="text" id="pickup-location" class="form-control" placeholder="Pickup Location (e.g. Lombok Airport)" required>
+            <input type="text" id="destination" class="form-control" placeholder="Destination (e.g. Kuta Mandalika)" required>
+            <input type="number" id="duration-days" class="form-control" placeholder="Duration (Days)" min="1" value="1" required>
+            <input type="number" id="passengers" class="form-control" placeholder="Passengers" min="1" value="2" required>
+            <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+              <strong id="price-estimate">Estimated Base Price: Rp 0 (Final price confirmed by Admin)</strong>
+              <button type="submit" class="btn btn--primary">Submit Booking</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Vehicle</th>
+                <th>Date</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Payment</th>
+                <th>Final Price</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body">
+              <tr><td colspan="6">Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getCollection, createDocument, formatRupiah } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    requireAuth(["customer"], "../");
+
+    let vehicles = [];
+    let currentUser = null;
+
+    const vehicleSelect = document.getElementById("vehicle-select");
+    const durationInput = document.getElementById("duration-days");
+    const estimateEl = document.getElementById("price-estimate");
+
+    function updateEstimate() {
+      const v = vehicles.find((item) => item.id === vehicleSelect.value);
+      const days = Number(durationInput.value || 1);
+      const total = v ? Number(v.pricePerDay || 0) * days : 0;
+      estimateEl.textContent = `Estimated Base Price: ${formatRupiah(total)} (Final price confirmed by Admin)`;
+    }
+
+    vehicleSelect.addEventListener("change", updateEstimate);
+    durationInput.addEventListener("input", updateEstimate);
+
+    async function loadData() {
+      vehicles = await getCollection("vehicles");
+      vehicleSelect.innerHTML = `<option value="">Select Vehicle...</option>` +
+        vehicles.map((v) => `<option value="${v.id}">${v.name} (${formatRupiah(v.pricePerDay)}/day)</option>`).join("");
+
+      if (!currentUser) return;
+      const bookings = await getCollection("bookings", [["customerId", "==", currentUser.uid]]);
+      const tbody = document.getElementById("bookings-body");
+      if (!bookings.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No bookings yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bookings.map((b) => `
+        <tr>
+          <td>${b.vehicleName || "-"}</td>
+          <td>${b.pickupDate || "-"}</td>
+          <td>${b.pickupLocation} → ${b.destination}</td>
+          <td><span class="badge badge--${b.status}">${b.status}</span></td>
+          <td><span class="badge badge--${b.paymentStatus || "unpaid"}">${b.paymentStatus || "unpaid"}</span></td>
+          <td>${b.finalPrice ? formatRupiah(b.finalPrice) : "Pending Admin"}</td>
+        </tr>
+      `).join("");
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        loadData();
+      }
+    });
+
+    document.getElementById("booking-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const v = vehicles.find((item) => item.id === vehicleSelect.value);
+      if (!v) return;
+
+      const days = Number(durationInput.value || 1);
+      await createDocument("bookings", {
+        customerId: currentUser.uid,
+        customerEmail: currentUser.email,
+        vehicleId: v.id,
+        vehicleName: v.name,
+        pickupDate: document.getElementById("pickup-date").value,
+        pickupLocation: document.getElementById("pickup-location").value.trim(),
+        destination: document.getElementById("destination").value.trim(),
+        durationDays: days,
+        passengers: Number(document.getElementById("passengers").value || 1),
+        estimatedPrice: Number(v.pricePerDay || 0) * days,
+        finalPrice: null,
+        status: "pending",
+        paymentStatus: "unpaid",
+        driverId: null
+      });
+      showToast("Booking submitted! Waiting for Admin confirmation.", "success");
+      e.target.reset();
+      loadData();
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

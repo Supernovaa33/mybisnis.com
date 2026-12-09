@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Dashboard — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link active" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link" data-i18n="dash_my_bookings">My Bookings</a>
+        <a href="payment.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="chat.html" class="sidebar__link" data-i18n="dash_chat_driver">Chat Driver</a>
+        <a href="profile.html" class="sidebar__link" data-i18n="dash_profile">Profile</a>
+        <a href="../rental.html" class="sidebar__link" data-i18n="dash_browse_rental">Browse Rental</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;" data-i18n="dash_customer_title">Customer Dashboard</h1>
+        <span id="user-badge" style="font-size: 0.875rem; font-weight: 600; color: var(--color-primary);">Customer</span>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-card__label">Total Bookings</div>
+            <div class="stat-card__value" id="stat-total">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Pending</div>
+            <div class="stat-card__value" id="stat-pending">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Active / Confirmed</div>
+            <div class="stat-card__value" id="stat-active">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__label">Completed</div>
+            <div class="stat-card__value" id="stat-completed">0</div>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <h2 class="card__title">Ready for your next Lombok trip?</h2>
+          <p class="card__text">Create a new booking, upload payment proof, or chat with your assigned driver.</p>
+          <a href="bookings.html" class="btn btn--primary btn--sm" style="margin-top: 1rem;">Create New Booking</a>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getCollection } from "../js/firebase/firestore.js";
+    import { initDashboardLang } from "../js/components/dashboard-i18n.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    initDashboardLang();
+    requireAuth(["customer"], "../");
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      const bookings = await getCollection("bookings", [["customerId", "==", user.uid]]);
+      document.getElementById("stat-total").textContent = bookings.length;
+      document.getElementById("stat-pending").textContent = bookings.filter((b) => b.status === "pending").length;
+      document.getElementById("stat-active").textContent = bookings.filter((b) => ["confirmed", "driver_assigned", "ongoing"].includes(b.status)).length;
+      document.getElementById("stat-completed").textContent = bookings.filter((b) => b.status === "completed").length;
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

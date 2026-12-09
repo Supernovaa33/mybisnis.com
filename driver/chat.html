@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chat Customer — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/pages.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link">Dashboard</a>
+        <a href="assignments.html" class="sidebar__link">My Assignments</a>
+        <a href="chat.html" class="sidebar__link active">Chat Customer</a>
+        <a href="profile.html" class="sidebar__link">Profile</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Chat with Customer</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="chat-box">
+          <div class="chat-messages" id="chat-messages">
+            <p style="text-align:center; color: var(--color-text-muted);">Assigned trip chat will appear here.</p>
+          </div>
+          <form class="chat-form" id="chat-form">
+            <input type="text" id="chat-input" class="form-control" placeholder="Type a message..." required>
+            <button type="submit" class="btn btn--primary">Send</button>
+          </form>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth, logoutUser } from "../js/firebase/auth.js";
+    import { auth } from "../js/firebase/config.js";
+    import { getCollection, listenMessages, sendMessage } from "../js/firebase/firestore.js";
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+    requireAuth(["driver"], "../");
+    let currentUser = null;
+    let activeChatId = null;
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+      currentUser = user;
+      const bookings = await getCollection("bookings", [["driverId", "==", user.uid]]);
+      if (bookings.length) {
+        activeChatId = bookings[0].id;
+        listenMessages(activeChatId, (msgs) => {
+          const box = document.getElementById("chat-messages");
+          box.innerHTML = msgs.map((m) => `
+            <div class="chat-msg ${m.senderId === user.uid ? "chat-msg--me" : "chat-msg--other"}">
+              <div><strong>${m.senderName}</strong></div>
+              <div>${m.text}</div>
+            </div>
+          `).join("");
+          box.scrollTop = box.scrollHeight;
+        });
+      }
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!activeChatId || !currentUser) return;
+      const input = document.getElementById("chat-input");
+      await sendMessage(activeChatId, {
+        senderId: currentUser.uid,
+        senderName: currentUser.email,
+        text: input.value
+      });
+      input.value = "";
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

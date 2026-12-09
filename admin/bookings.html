@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Booking Management — TOUR PENUJAK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/variables.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-layout">
+    <aside class="sidebar">
+      <a href="../index.html" class="sidebar__brand">TOUR PENUJAK</a>
+      <nav class="sidebar__nav">
+        <a href="dashboard.html" class="sidebar__link" data-i18n="dash_dashboard">Dashboard</a>
+        <a href="bookings.html" class="sidebar__link active" data-i18n="dash_bookings">Bookings</a>
+        <a href="users.html" class="sidebar__link" data-i18n="dash_users">Users</a>
+        <a href="vehicles.html" class="sidebar__link" data-i18n="dash_vehicles">Vehicles</a>
+        <a href="destinations.html" class="sidebar__link">Destinations</a>
+        <a href="gallery.html" class="sidebar__link">Gallery</a>
+        <a href="payments.html" class="sidebar__link" data-i18n="dash_payments">Payments</a>
+        <a href="website-content.html" class="sidebar__link" data-i18n="dash_web_content">Website Content</a>
+        <a href="website-settings.html" class="sidebar__link" data-i18n="dash_web_settings">Website Settings</a>
+        <a href="../index.html" class="sidebar__link" data-i18n="dash_view_site">View Public Site</a>
+      </nav>
+      <button type="button" id="logout-btn" class="btn btn--outline-light btn--sm" style="margin-top: 1rem;" data-i18n="dash_logout">Logout</button>
+    </aside>
+
+    <div class="dashboard-main">
+      <header class="dashboard-topbar">
+        <h1 style="font-size: 1.25rem;">Booking Management</h1>
+      </header>
+
+      <main class="dashboard-content">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Vehicle</th>
+                <th>Date</th>
+                <th>Route</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-body">
+              <tr><td colspan="6">Loading bookings...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    import { requireAuth } from "../js/firebase/auth.js";
+    import { getCollection, updateDocument } from "../js/firebase/firestore.js";
+    import { showToast } from "../js/components/layout.js";
+    import { initAdminLayout } from "../js/components/admin-sidebar.js";
+
+    initAdminLayout("bookings");
+    requireAuth(["admin"], "../");
+
+    async function loadBookings() {
+      const bookings = await getCollection("bookings");
+      const tbody = document.getElementById("bookings-body");
+      if (!bookings.length) {
+        tbody.innerHTML = `<tr><td colspan="6">No bookings found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = bookings.map((b) => `
+        <tr>
+          <td>${b.customerEmail || "-"}</td>
+          <td>${b.vehicleName || "-"}</td>
+          <td>${b.pickupDate || "-"}</td>
+          <td>${b.pickupLocation} → ${b.destination}</td>
+          <td><span class="badge badge--${b.status}">${b.status}</span></td>
+          <td style="display:flex; gap:0.5rem;">
+            <button class="btn btn--primary btn--sm" data-id="${b.id}" data-status="confirmed">Approve</button>
+            <button class="btn btn--outline btn--sm" data-id="${b.id}" data-status="rejected">Reject</button>
+          </td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("button[data-id]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          await updateDocument("bookings", btn.dataset.id, { status: btn.dataset.status });
+          showToast(`Booking ${btn.dataset.status}!`, "success");
+          loadBookings();
+        });
+      });
+    }
+
+    loadBookings();
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await logoutUser();
+      window.location.href = "../auth/login.html";
+    });
+  </script>
+</body>
+</html>

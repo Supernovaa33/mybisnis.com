@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About Us — TOUR PENUJAK</title>
+  <meta name="description" content="Learn about TOUR PENUJAK, our vision, mission, and trusted travel & vehicle rental services in Penujak, Central Lombok.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/variables.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <div id="app-navbar"></div>
+
+  <main>
+    <section class="page-banner">
+      <div class="container">
+        <h1 class="page-banner__title" data-i18n="nav_about">About Us</h1>
+        <p class="page-banner__subtitle">Trusted travel and vehicle rental partner based in Penujak, Praya Barat, Central Lombok.</p>
+      </div>
+    </section>
+
+    <section class="section section--white">
+      <div class="container grid-2" style="align-items: center;">
+        <div>
+          <span class="section-badge">Our Story</span>
+          <h2 class="section-title">Rooted in Penujak, Serving All of Lombok</h2>
+          <p class="card__text" id="about-story-text" style="font-size: 1rem;">
+            TOUR PENUJAK was founded to provide safe, comfortable, and reliable transportation for local, domestic, and international travelers exploring Lombok. Located near Lombok International Airport in Penujak, we connect guests directly with experienced local drivers.
+          </p>
+          <p class="card__text" id="about-story-text" style="font-size: 1rem;">
+            Every rental includes a professional driver so you can relax and enjoy Lombok's beaches, culture, and mountains without navigating unfamiliar roads.
+          </p>
+        </div>
+        <div class="card">
+          <div class="card__media">
+            <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=900&q=80" alt="Lombok Landscape" loading="lazy">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--cream">
+      <div class="container grid-2">
+        <div class="feature-card">
+          <h3 class="card__title">Our Vision</h3>
+          <p class="card__text">To become Lombok's most trusted and hospitable travel and vehicle rental platform, empowering local drivers and delighting every traveler.</p>
+        </div>
+        <div class="feature-card">
+          <h3 class="card__title">Our Mission</h3>
+          <p class="card__text">Deliver well-maintained vehicles, transparent pricing, punctual pickups, and authentic local hospitality across Nusa Tenggara Barat.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-footer"></div>
+
+  <script type="module">
+    import { initLayout } from "./js/components/layout.js";
+    initLayout("about");
+  </script>
+</body>
+</html>
